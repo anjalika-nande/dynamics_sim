@@ -62,7 +62,6 @@ class GameDynamicsWrapper(object):
         pass
 
 
-
     def simulate(self, num_gens=DEFAULT_GENERATIONS, pop_size=100, start_state=None, graph=True, return_labeled=True, burn=0, class_end=False, frac_invasions = False, strategy_indx = 0):
         """
         Simulate a game in the presence of group selection for a specific number of generations optionally
@@ -117,7 +116,7 @@ class GameDynamicsWrapper(object):
                 frequencies = np.zeros(self.game_cls.num_equilibria())
                 frequencies[equi] = 1
 
-            else: # Classify every generation
+            else:  # Classify every generation
 
                 for state in zip(*results_total):
                     state = [x / x.sum() for x in state]

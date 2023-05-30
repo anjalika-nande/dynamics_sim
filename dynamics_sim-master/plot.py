@@ -10,9 +10,34 @@ from plotHelperFunct import *
 redBlueShades = [(229, 0, 15), (206, 3, 32), (183, 7, 50), (160, 11, 67), (137, 15, 85), (114, 19, 103), (91, 22, 120),
                  (68, 26, 138), (45, 30, 155), (22, 34, 173)]
 
+
+expandRBShades = []
+for idx, shade in enumerate(redBlueShades):
+    expandRBShades.append(shade)
+
+    if idx != len(redBlueShades) - 1:
+        blendShade = tuple([shade[tupIdx] + redBlueShades[idx + 1][tupIdx] for tupIdx in range(3)])
+        blendShade = tuple([blendShade[tupIdx] / 2 for tupIdx in range(3)])
+        expandRBShades.append(blendShade)
+
+superExpandRBShades = []
+for idx, shade in enumerate(redBlueShades):
+    superExpandRBShades.append(shade)
+
+    if idx != len(redBlueShades) - 1:
+        blendShade = tuple([redBlueShades[idx + 1][tupIdx] - shade[tupIdx] for tupIdx in range(3)])
+        stepShade = tuple([blendShade[tupIdx] / 11 for tupIdx in range(3)])
+        newShade = shade
+
+        for i in range(10):
+            newShade = tuple([newShade[tupIdx] + stepShade[tupIdx] for tupIdx in range(3)])
+            superExpandRBShades.append(newShade)
+
 class GraphOptions:
     COLORS_KEY = 'colors'
     RED_TO_BLUE_COLORS_KEY = 'Red to Blue gradient'
+    EXPAND_RB_COLORS_KEY = 'Red to Blue gradient expanded'
+    SUPER_EXPAND_RB_COLORS_KEY = 'Red to Blue with 100 colors'
     EXTRA_COLORS = 'extra colors if more than 7 to be shown'
     Y_LABEL_KEY = 'y_label'
     LEGEND_LOCATION_KEY = 'legend_location'
@@ -25,6 +50,8 @@ class GraphOptions:
 
     default = {COLORS_KEY: ['Cyan', 'Blue', 'Green', 'Yellow', 'Red', 'Magenta', 'Black', 'BlueViolet', 'Crimson', 'Indigo'] * 5,  # If extra colors needed it repeats
                RED_TO_BLUE_COLORS_KEY: [(value[0]/255, value[1]/255, value[2]/255) for value in redBlueShades],
+               EXPAND_RB_COLORS_KEY: [(value[0] / 255, value[1] / 255, value[2] / 255) for value in expandRBShades],
+               SUPER_EXPAND_RB_COLORS_KEY: [(value[0] / 255, value[1] / 255, value[2] / 255) for value in superExpandRBShades],
                MARKERS_KEY: "o.v8sh+xD|_ ",
                NO_MARKERS_KEY: False,
                Y_LABEL_KEY: "Proportion of Population",
@@ -121,6 +148,10 @@ def plot_data(data, x_label, x_values, y_label, title_i, num_categories, graph_o
             colors = [(value, lightShading[idx], lightShading[idx]) for idx, value in enumerate(shading)]
         elif color == 'redblue':
             colors = graph_options[GraphOptions.RED_TO_BLUE_COLORS_KEY]
+        elif color == 'expandrb':
+            colors = graph_options[GraphOptions.EXPAND_RB_COLORS_KEY]
+        elif color == 'superexpandrb':
+            colors = graph_options[GraphOptions.SUPER_EXPAND_RB_COLORS_KEY]
         else:
             print('Please enter a valid color!')
             colors = graph_options[GraphOptions.COLORS_KEY]
@@ -187,7 +218,6 @@ def plot_data(data, x_label, x_values, y_label, title_i, num_categories, graph_o
                         plt.fill_between(x_values, data_i[:, cat_i], data_i[:, cat_i-1], color=colors[cat_i % n_cats])
 
                 plt.plot(x_values, data_i[:, cat_i], c=colors[cat_i % n_cats], lw=2, marker=marker)
-
 
             labels = [category_labels(i, j) for j in range(n_cats)]
 
@@ -323,7 +353,7 @@ def plotHistogram(data, xmax, x_label, playerIdx = None, num_strats = None, grap
         plt.hist(data[strat], color = colors[strat], label = category_labels(playerIdx ,strat), density = True, stacked = True, alpha = 0.5)
     plt.xlabel(x_label, fontsize = fontsize)
     plt.xlim(0,xmax+1)
-    plt.legend(loc=graph_options[GraphOptions.LEGEND_LOCATION_KEY], fontsize = 18)
+    plt.legend(loc=graph_options[GraphOptions.LEGEND_LOCATION_KEY], fontsize=18)
     plt.tick_params(axis='both', which='major', labelsize=fontsize)
     plt.title("Population distribution for Player %i"%playerIdx, fontsize = fontsize)
     #plt.savefig("histogramPD.png",bbox_inches='tight')

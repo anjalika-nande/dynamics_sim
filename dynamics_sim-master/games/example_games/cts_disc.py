@@ -1,7 +1,7 @@
 from games.game import Game, SymmetricNPlayerGame
 from games.example_games.payoff_matrices.ctsDisc import generatePayoffs
 
-n = 7  # Number of distinct values
+n = 2  # Number of distinct values
 m = n + 1
 
 stratOptions1 = ['Punish iff S > ' + str(value) + '/' + str(n+2) for value in range(0, m+2)]

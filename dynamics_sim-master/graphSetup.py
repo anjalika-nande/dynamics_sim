@@ -83,6 +83,7 @@ def setupGraph(graph, game=None, dyn=None, burn=None, num_gens=None, results=Non
                               num_players=dyn.num_players,
                               graph_options=dict(), title="Normalized Payoffs")
 
+
 def setupHistogram(histogram, game = None, dyn = None, num_iterations = None, num_players = None, results = None):
 
     if histogram is True:

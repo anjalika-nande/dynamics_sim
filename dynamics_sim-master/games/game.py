@@ -50,7 +50,7 @@ class Game(object):
 
         self.pm = PayoffMatrix(len(player_frequencies), payoff_matrices, bias_strength, bias_scale)
         if self.STRATEGY_LABELS is not None:
-            for labels_i, num_strats  in zip(self.STRATEGY_LABELS, self.pm.num_strats):
+            for labels_i, num_strats in zip(self.STRATEGY_LABELS, self.pm.num_strats):
                 assert len(labels_i) == num_strats
 
         self.player_frequencies = player_frequencies
@@ -269,6 +269,7 @@ class SymmetricNPlayerGame(Game):
 
         # interpreted as multiple instances of the same player, append the transpose
         payoff_matrix_2 = tuple(map(tuple, zip(*payoff_matrix))) # transpose
-        matrices = [payoff_matrix,payoff_matrix_2] 
-        player_dist = (1, ) # Works only for n=1 player type
+        matrices = [payoff_matrix,payoff_matrix_2]
+        player_dist = (1,)  # Works only for n=1 player type
+
         super(SymmetricNPlayerGame, self).__init__(payoff_matrices=matrices, player_frequencies=player_dist, bias_strength=bias_strength, bias_scale = bias_scale, equilibrium_tolerance=equilibrium_tolerance)

@@ -24,7 +24,7 @@ Hoffman et. al, Proceedings of the National Academy of Sciences Feb 2015, 112 (6
 
         payoff_matrix = [payoff_matrix_p1, payoff_matrix_p2]
         player_dist = (player1_prop, 1 - player1_prop)
-        super(CWOL, self).__init__(payoff_matrices=payoff_matrix, player_frequencies=player_dist, bias_strength=0,equilibrium_tolerance=equilibrium_tolerance)
+        super(CWOL, self).__init__(payoff_matrices=payoff_matrix, player_frequencies=player_dist, bias_strength=0, equilibrium_tolerance=equilibrium_tolerance)
 
     @classmethod
     def classify(cls, params, state, tolerance):
