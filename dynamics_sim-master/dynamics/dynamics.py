@@ -9,6 +9,15 @@ from itertools import chain
 DECIMAL_PRECISION = 5
 
 
+def _ragged_array(items):
+    """1-D object array holding `items`. NumPy >= 1.24 refuses np.array() on lists of arrays with different
+    lengths, which is exactly what games with different strategy counts per player type produce."""
+    out = np.empty(len(items), dtype=object)
+    for i, x in enumerate(items):
+        out[i] = x
+    return out
+
+
 class DynamicsSimulator(object):
     """
     An abstract class that is used as the super class for all dynamics simulations, both stochastic and deterministic.
@@ -193,8 +202,8 @@ class DynamicsSimulator(object):
         # Actual simulation consisting of two levels of dynamics, one at the level of the group and one in between the groups.
         for i in range(num_gens):
             r,p=self.next_generation(start_state,group_selection,self.rate)
-            strategies.append(np.array([r[j] for j in range(self.number_groups)]))
-            payoffs.append(np.array([p[j] for j in range(self.number_groups)]))
+            strategies.append(_ragged_array([r[j] for j in range(self.number_groups)]))
+            payoffs.append(_ragged_array([p[j] for j in range(self.number_groups)]))
             start_state=strategies[i+1]
             for j in range(self.number_groups):
                 start_state[j] = self.validate_state(start_state[j])

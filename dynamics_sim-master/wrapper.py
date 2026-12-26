@@ -30,7 +30,7 @@ class GameDynamicsWrapper(object):
         @type dynamics_kwargs: dict
 
         """
-        self.game_kwargs = game_cls.DEFAULT_PARAMS
+        self.game_kwargs = dict(game_cls.DEFAULT_PARAMS)  # copy: never write overrides into the class-level defaults
         if game_kwargs is not None:
             self.game_kwargs.update(game_kwargs)
         if dynamics_kwargs is None:
@@ -126,7 +126,8 @@ class GameDynamicsWrapper(object):
                     classifications.append(equi)
                     frequencies[equi] += 1
         else:
-            last_generation_state = [results_total[-1][-1]]
+            # one normalised state vector per player type (results_total is indexed [player type][generation])
+            last_generation_state = [player[-1] / player[-1].sum() for player in results_total]
             classification = game.classify(params, last_generation_state, game.equilibrium_tolerance)
             frequencies[classification] = 1
         
@@ -259,6 +260,10 @@ class GameDynamicsWrapper(object):
         """
         strategies = np.asarray(self.game_cls.STRATEGY_LABELS)
         assert strategies.ndim == 1, ("Works for only symmetric games.")
+        if len(self.game_cls.EQUILIBRIA_LABELS) <= strategy_indx:
+            raise ValueError("frac_invasions classifies the end state with the game's EQUILIBRIA_LABELS/classify(); "
+                             "%s defines %d equilibrium label(s), so strategy_indx=%d cannot be classified."
+                             % (self.game_cls.__name__, len(self.game_cls.EQUILIBRIA_LABELS), strategy_indx))
 
         frac = self.simulate_many(num_iterations = num_iterations, num_gens = num_gens, pop_size = pop_size, frac_invasions = True, strategy_indx = strategy_indx, return_labeled = False, parallelize=parallelize)
         return ('Fraction of runs where the required strategy dominated the population = %0.2f' %frac[strategy_indx])
