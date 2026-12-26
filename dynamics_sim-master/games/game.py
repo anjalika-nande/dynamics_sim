@@ -10,6 +10,7 @@ import os
 import logging
 from parallel import par_for, delayed
 import multiprocessing
+import io
 
 UNCLASSIFIED_EQUILIBRIUM = 'Unclassified'  #: the string used to identify an equilibrium that did not match any of the classification rules
 
@@ -132,19 +133,19 @@ class Game(object):
                     false_positives.append((state, eq, profitable_deviation))
 
         def print_results(false_negatives, false_positives, kwargs, num_sims):
-            output = StringIO.StringIO()
-            print >>output, 'Parameters: %s' % kwargs
-            print >>output, 'Total states tried: %d' % num_sims
-            print >>output, "# False negatives: %d" % len(false_negatives)
-            print >>output, "# False positives: %d" % len(false_positives)
+            output = io.StringIO()
+            print('Parameters: %s' % kwargs, file=output)
+            print('Total states tried: %d' % num_sims, file=output)
+            print("# False negatives: %d" % len(false_negatives), file=output)
+            print("# False positives: %d" % len(false_positives), file=output)
             if len(false_negatives) > 0:
-                print >>output, "False negatives:"
+                print("False negatives:", file=output)
 
                 for fn in false_negatives:
-                    print >>output, convert_state(fn)
+                    print(convert_state(fn), file=output)
 
             if len(false_positives) > 0:
-                print >>output, "False positives:"
+                print("False positives:", file=output)
                 for state, eq, p_dev in false_positives:
                     first = 'State: %s, Classification: %s. ' % (convert_state(state), cls.EQUILIBRIA_LABELS[eq])
                     if p_dev[0]:
@@ -153,9 +154,9 @@ class Game(object):
                     else:
                         # pure strategy deviation
                         second = 'Profitable deviation: player %d - %s' % (p_dev[1], cls.STRATEGY_LABELS[p_dev[1]][p_dev[2]])
-                    print >>output, first + second
+                    print(first + second, file=output)
             fd, name = tempfile.mkstemp(suffix='.txt')
-            os.write(fd, output.getvalue())
+            os.write(fd, output.getvalue().encode('utf-8'))
             os.close(fd)
             return name
 
