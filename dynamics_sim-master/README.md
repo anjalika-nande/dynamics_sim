@@ -32,3 +32,22 @@ strategies over time
 - Vary one or more parameters associated with the dynamics or game constructors and graph the effect of this variation on the resulting equilibria, either in the form of 2D or 3D graphs.
 
 The ```GameDynamicsWrapper``` and ```VariedGame``` classes take care of simplifying the simulation and graphing processes, and automatically parallelize the computations across all available cores.
+
+## Choosing the selection strength
+
+Both stochastic dynamics (Wright-Fisher, Moran) use the fitness `exp(selection_strengthI * payoff)`, and the
+Replicator takes a discrete step proportional to `selection_strengthI * payoff`. The default (0.8) is therefore only
+appropriate when payoffs are of order 1. With textbook-sized payoffs it makes selection effectively
+winner-take-all (or, for the Replicator, a step so large that the trajectory overshoots), and the run
+can end somewhere other than the equilibrium you expect. Example: Hawk-Dove with `v=30, c=100` has a mixed ESS at
+a Hawk share of `v/c = 0.30`; with the default strength both Wright-Fisher and the Replicator end with no Hawks,
+whereas `dynamics_kwargs={'selection_strengthI': 0.01}` gives 0.30 (and 0.60, 0.90 for `v=60, 90`). If a result
+disagrees with the analysis, lower the selection strength (and raise the population size) before suspecting the game.
+
+Other things worth knowing when comparing a simulation with theory:
+* Strategies that go extinct cannot return unless `mu` (mutation) is positive.
+* Finite-population payoffs use the frequency `n/N` and so include interaction with oneself.
+* Without mutation, strategies that are payoff-identical against the current population drift neutrally.
+
+## Tests
+`pip install pytest` and run `python -m pytest tests` from this folder (about 20 seconds).

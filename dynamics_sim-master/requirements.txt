@@ -1,3 +1,6 @@
-joblib==0.7.1
-matplotlib==1.1.1
-numpy==1.6.2
+# Tested with numpy 2.5, matplotlib 3.11, joblib 1.6 on Python 3.13.
+numpy>=1.20
+matplotlib>=3.3
+joblib>=1.0
+# only needed to run the tests in tests/
+# pytest
